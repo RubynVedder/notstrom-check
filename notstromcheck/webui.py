@@ -61,7 +61,9 @@ def make_handler():
                 REPORT_DIR.mkdir(parents=True, exist_ok=True)
                 f = REPORT_DIR / f"Notstrom-Check-{datetime.datetime.now():%Y-%m-%d_%H-%M-%S}.html"
                 f.write_text(html, encoding="utf-8")
-                return self._json({"result": res, "html": html, "file": str(f)})
+                home = str(pathlib.Path.home())
+                shown = "~" + str(f)[len(home):] if str(f).startswith(home) else str(f)
+                return self._json({"result": res, "html": html, "file": str(f), "file_display": shown})
             self._send(404, "{}")
 
     return H
