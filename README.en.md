@@ -8,6 +8,10 @@ Runs entirely on your own computer: offline, no account, no cloud, no telemetry,
 ![Backup Power Check – result](docs/result_en.png)
 
 ⬇️ **Download:** https://github.com/RubynVedder/notstrom-check/releases/latest (Windows: `Notstrom-Check.exe` · Linux/Mac: ZIP)
+🎬 **Explainer video (DE/EN):** [https://youtu.be/tVi4T8KXhos](https://youtu.be/tVi4T8KXhos)
+
+[![Backup Power Check explainer video](docs/thumb.png)](https://youtu.be/tVi4T8KXhos)
+
 🌐 **Project page:** https://rubynvedder.github.io/notstrom-check/
 
 > ⚠️ Simulation and orientation tool. Does not replace an inspection by a qualified electrician.

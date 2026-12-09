@@ -8,6 +8,10 @@ Läuft komplett auf dem eigenen Computer: offline, ohne Konto, ohne Cloud, ohne 
 ![Notstrom-Check – Ergebnis](docs/ergebnis.png)
 
 ⬇️ **Download:** https://github.com/RubynVedder/notstrom-check/releases/latest (Windows: `Notstrom-Check.exe` · Linux/Mac: ZIP)
+🎬 **Erklärvideo (DE/EN):** [https://youtu.be/tVi4T8KXhos](https://youtu.be/tVi4T8KXhos)
+
+[![Notstrom-Check Erklärvideo](docs/thumb.png)](https://youtu.be/tVi4T8KXhos)
+
 🌐 **Projektseite:** https://rubynvedder.github.io/notstrom-check/
 
 > ⚠️ Simulations- und Orientierungswerkzeug. Ersetzt keine Prüfung durch eine Elektrofachkraft.
