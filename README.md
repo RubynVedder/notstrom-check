@@ -5,6 +5,11 @@
 **Kostenloser Check für Notstromaggregate und Powerstations – für Bäckereien, Metzgereien, Apotheken, Praxen, Pflege-WGs und Privathaushalte.**
 Läuft komplett auf dem eigenen Computer: offline, ohne Konto, ohne Cloud, ohne Telemetrie, ohne Zusatzpakete. MIT-Lizenz.
 
+![Notstrom-Check – Ergebnis](docs/ergebnis.png)
+
+⬇️ **Download:** https://github.com/RubynVedder/notstrom-check/releases/latest (Windows: `Notstrom-Check.exe` · Linux/Mac: ZIP)
+🌐 **Projektseite:** https://rubynvedder.github.io/notstrom-check/
+
 > ⚠️ Simulations- und Orientierungswerkzeug. Ersetzt keine Prüfung durch eine Elektrofachkraft.
 
 Schwester-Werkzeug zu [Kühl-Check](https://github.com/RubynVedder/kuehl-check) und Fortsetzung von Szenario 2 aus [KRITIS-CRS](https://github.com/RubynVedder/kritis-crs) (*Blackout & Notstrom-Überlast*).
@@ -33,6 +38,8 @@ Viele kaufen ein Notstromaggregat oder eine Powerstation – und testen es nie u
    4. Anforderungsbrief an den Elektrofachbetrieb
    5. **Lasttest-Protokoll** zum Ausfüllen (halbjährlich)
 5. **Export/Import** der Angaben als JSON-Datei.
+
+![Notfallkarte](docs/notfallkarte.png)
 
 ## Start
 

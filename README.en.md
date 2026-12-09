@@ -5,6 +5,11 @@
 **Free check for backup generators and power stations – for bakeries, butchers, pharmacies, practices, care homes and private households.**
 Runs entirely on your own computer: offline, no account, no cloud, no telemetry, no extra packages. MIT licence.
 
+![Backup Power Check – result](docs/result_en.png)
+
+⬇️ **Download:** https://github.com/RubynVedder/notstrom-check/releases/latest (Windows: `Notstrom-Check.exe` · Linux/Mac: ZIP)
+🌐 **Project page:** https://rubynvedder.github.io/notstrom-check/
+
 > ⚠️ Simulation and orientation tool. Does not replace an inspection by a qualified electrician.
 
 Sister tool of [Kühl-Check](https://github.com/RubynVedder/kuehl-check) and a follow-up to scenario 2 of [KRITIS-CRS](https://github.com/RubynVedder/kritis-crs) (*blackout & backup overload*).
