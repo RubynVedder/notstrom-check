@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+Kuehl-Check-Bericht*.html
+dist/
+build/
+*.spec

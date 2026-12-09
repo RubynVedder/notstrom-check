@@ -1,0 +1,2 @@
+{"site":"care","business":"Pflege-WG Sonnenhof","source":"powerstation","cont_w":1800,"peak_w":3600,"capacity":2048,"three_phase_source":false,"feed":"cable","location":"outdoor","stock":"0","last_test":"old",
+ "consumers":[{"id":"oxygen","w":350,"qty":1},{"id":"cpap","w":60,"qty":1},{"id":"carebed","w":150,"qty":2},{"id":"router","w":30,"qty":1},{"id":"heating","w":180,"qty":1}]}

@@ -1,0 +1,281 @@
+{
+  "name": "Notstrom-Check · Zustand 1: Anlaufstrom-Überlast",
+  "description": "Blackout, Generator startet, Wasserkocher läuft schon. Bei t+3 Min. schaltet der Kühlkompressor zu – Anlaufspitze + Wasserkocher > 3,5 kW: Der Generator schaltet ab, die Kühlkette läuft auf Puffer.",
+  "nodes": [
+    {
+      "id": "grid",
+      "name": "Netz-Einspeisung (230 V)",
+      "sector": "energy",
+      "isCoreService": false,
+      "status": "online",
+      "bufferMinutes": 0,
+      "powerDrawKw": 0,
+      "emergencyPowerDrawKw": 0,
+      "manualFallbackPossible": false,
+      "providesCapacityKw": 30
+    },
+    {
+      "id": "generator",
+      "name": "Inverter-Generator 3 kW / 3,5 kW Spitze",
+      "sector": "energy",
+      "isCoreService": false,
+      "status": "online",
+      "bufferMinutes": 0,
+      "powerDrawKw": 0,
+      "emergencyPowerDrawKw": 0,
+      "manualFallbackPossible": true,
+      "providesCapacityKw": 3.5,
+      "fuelOrRuntimeLimitMinutes": 240,
+      "manualFallbackNote": "Generator draußen neu starten, 2 Min. warmlaufen lassen, Verbraucher einzeln zuschalten.",
+      "description": "6 l Tank, ca. 1,5 l/h bei Volllast"
+    },
+    {
+      "id": "switch",
+      "name": "Notstrom-Umschalter 1-0-2 (allpolig)",
+      "sector": "it_ot",
+      "isCoreService": false,
+      "status": "online",
+      "bufferMinutes": 0,
+      "powerDrawKw": 0,
+      "emergencyPowerDrawKw": 0,
+      "manualFallbackPossible": false,
+      "description": "Trennt Hausnetz sicher vom öffentlichen Netz – keine Rückspeisung"
+    },
+    {
+      "id": "breaker",
+      "name": "Überlastschutz Generator",
+      "sector": "it_ot",
+      "isCoreService": false,
+      "status": "online",
+      "bufferMinutes": 0,
+      "powerDrawKw": 0,
+      "emergencyPowerDrawKw": 0,
+      "manualFallbackPossible": false,
+      "description": "Schaltet bei Überlast ab – schützt Generator und Verbraucher"
+    },
+    {
+      "id": "pos",
+      "name": "Kasse & Router",
+      "sector": "it_ot",
+      "isCoreService": false,
+      "status": "online",
+      "bufferMinutes": 0,
+      "powerDrawKw": 0.13,
+      "emergencyPowerDrawKw": 0.13,
+      "manualFallbackPossible": false
+    },
+    {
+      "id": "compressor",
+      "name": "Kühlkompressor (Anlaufspitze ca. 2 kW)",
+      "sector": "water",
+      "isCoreService": false,
+      "status": "online",
+      "bufferMinutes": 0,
+      "powerDrawKw": 0.4,
+      "emergencyPowerDrawKw": 2.0,
+      "manualFallbackPossible": true,
+      "manualFallbackNote": "Erst Wasserkocher/Heizgeräte abwerfen, dann Kompressor als ERSTES großes Gerät zuschalten."
+    },
+    {
+      "id": "kettle",
+      "name": "Wasserkocher / Kaffeemaschine",
+      "sector": "water",
+      "isCoreService": false,
+      "status": "online",
+      "bufferMinutes": 0,
+      "powerDrawKw": 2.0,
+      "emergencyPowerDrawKw": 2.0,
+      "manualFallbackPossible": false,
+      "description": "Ohmsche Last – frisst Tank leer, im Notbetrieb abwerfen"
+    },
+    {
+      "id": "light",
+      "name": "Beleuchtung Verkaufsraum",
+      "sector": "water",
+      "isCoreService": false,
+      "status": "online",
+      "bufferMinutes": 0,
+      "powerDrawKw": 0.06,
+      "emergencyPowerDrawKw": 0.06,
+      "manualFallbackPossible": false
+    },
+    {
+      "id": "coldchain",
+      "name": "Kühlware (Truhen)",
+      "sector": "water",
+      "isCoreService": false,
+      "status": "online",
+      "bufferMinutes": 240,
+      "powerDrawKw": 0,
+      "emergencyPowerDrawKw": 0,
+      "manualFallbackPossible": false,
+      "description": "Geschlossene Truhe hält ca. 4 Std. ohne Kühlung"
+    },
+    {
+      "id": "core",
+      "name": "Notbetrieb Laden: Ware sicher, Kasse läuft",
+      "sector": "core_service",
+      "isCoreService": true,
+      "status": "online",
+      "bufferMinutes": 0,
+      "powerDrawKw": 0,
+      "emergencyPowerDrawKw": 0,
+      "manualFallbackPossible": false
+    }
+  ],
+  "edges": [
+    {
+      "id": "n1",
+      "source": "grid",
+      "target": "compressor",
+      "label": "Netzstrom",
+      "dependencyType": "hard",
+      "quorumGroup": "power",
+      "quorumRequired": 1,
+      "kind": "power"
+    },
+    {
+      "id": "n2",
+      "source": "generator",
+      "target": "compressor",
+      "label": "Notstrom über Umschalter",
+      "dependencyType": "hard",
+      "quorumGroup": "power",
+      "quorumRequired": 1,
+      "kind": "power"
+    },
+    {
+      "id": "n3",
+      "source": "grid",
+      "target": "kettle",
+      "label": "Netzstrom",
+      "dependencyType": "hard",
+      "quorumGroup": "power",
+      "quorumRequired": 1,
+      "kind": "power"
+    },
+    {
+      "id": "n4",
+      "source": "generator",
+      "target": "kettle",
+      "label": "Notstrom über Umschalter",
+      "dependencyType": "hard",
+      "quorumGroup": "power",
+      "quorumRequired": 1,
+      "kind": "power"
+    },
+    {
+      "id": "n5",
+      "source": "grid",
+      "target": "light",
+      "label": "Netzstrom",
+      "dependencyType": "hard",
+      "quorumGroup": "power",
+      "quorumRequired": 1,
+      "kind": "power"
+    },
+    {
+      "id": "n6",
+      "source": "generator",
+      "target": "light",
+      "label": "Notstrom über Umschalter",
+      "dependencyType": "hard",
+      "quorumGroup": "power",
+      "quorumRequired": 1,
+      "kind": "power"
+    },
+    {
+      "id": "n7",
+      "source": "grid",
+      "target": "pos",
+      "label": "Netzstrom",
+      "dependencyType": "hard",
+      "quorumGroup": "power",
+      "quorumRequired": 1,
+      "kind": "power"
+    },
+    {
+      "id": "n8",
+      "source": "generator",
+      "target": "pos",
+      "label": "Notstrom über Umschalter",
+      "dependencyType": "hard",
+      "quorumGroup": "power",
+      "quorumRequired": 1,
+      "kind": "power"
+    },
+    {
+      "id": "n9",
+      "source": "switch",
+      "target": "generator",
+      "label": "allpolige Trennung",
+      "dependencyType": "soft",
+      "kind": "control"
+    },
+    {
+      "id": "n10",
+      "source": "breaker",
+      "target": "generator",
+      "label": "Überlastschutz",
+      "dependencyType": "soft",
+      "kind": "control"
+    },
+    {
+      "id": "n11",
+      "source": "compressor",
+      "target": "coldchain",
+      "label": "Kälteleistung",
+      "dependencyType": "hard",
+      "kind": "process"
+    },
+    {
+      "id": "n12",
+      "source": "coldchain",
+      "target": "core",
+      "label": "Ware gekühlt",
+      "dependencyType": "hard",
+      "kind": "process"
+    },
+    {
+      "id": "n13",
+      "source": "pos",
+      "target": "core",
+      "label": "Kasse / Zahlung",
+      "dependencyType": "soft",
+      "kind": "control"
+    },
+    {
+      "id": "n14",
+      "source": "light",
+      "target": "core",
+      "label": "Licht",
+      "dependencyType": "soft",
+      "kind": "process"
+    }
+  ],
+  "events": [
+    {
+      "id": "b1",
+      "minute": 0,
+      "nodeId": "grid",
+      "action": "fail",
+      "note": "Blackout – Netz fällt aus, Generator wird gestartet"
+    },
+    {
+      "id": "b2",
+      "minute": 0,
+      "nodeId": "compressor",
+      "action": "shed",
+      "note": "Kompressor steht noch (Thermostat aus)"
+    },
+    {
+      "id": "z1",
+      "minute": 3,
+      "nodeId": "compressor",
+      "action": "unshed",
+      "note": "Kompressor schaltet per Thermostat zu – Anlaufstrom"
+    }
+  ],
+  "horizonMinutes": 720,
+  "stepMinutes": 1
+}

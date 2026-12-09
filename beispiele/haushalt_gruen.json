@@ -1,0 +1,2 @@
+{"site":"home","business":"","source":"inverter","cont_w":3200,"peak_w":3500,"capacity":12,"three_phase_source":false,"feed":"switch","location":"outdoor","stock":"72","last_test":"recent",
+ "consumers":[{"id":"freezer","w":150,"qty":1},{"id":"router","w":30,"qty":1},{"id":"light","w":60,"qty":1}]}

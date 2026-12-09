@@ -1,0 +1,28 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pyinstaller==6.11.1
+      - name: Windows-Programm bauen
+        run: pyinstaller --onefile --name Notstrom-Check --add-data "notstromcheck/ui.html;notstromcheck" run.py
+      - name: Probe-Lauf der exe
+        run: dist/Notstrom-Check.exe --cli --config beispiele/baeckerei.json --out probe.html
+      - name: ZIP (Quellcode-Version, Python 3.9+ auf Windows/Linux/Mac)
+        shell: bash
+        run: |
+          mkdir -p pkg/notstrom-check && cp -r notstromcheck beispiele kritis run.py start.sh start.bat selftest.py README.md README.en.md LICENSE pkg/notstrom-check/
+          cd pkg && 7z a ../Notstrom-Check-${GITHUB_REF_NAME}.zip notstrom-check
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/Notstrom-Check.exe
+            Notstrom-Check-*.zip

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notstrom-Check</title>
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#444;--line:#888;--acc:#0b57d0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;font-size:19px;background:var(--bg);color:var(--fg);line-height:1.45}
+header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:3px solid #111;flex-wrap:wrap}
+header h1{font-size:26px;margin:0}header .by{color:var(--mut);font-size:15px}header .sp{flex:1}
+button,select,input{font-size:18px;font-family:inherit}
+button{padding:9px 16px;border:2px solid #111;border-radius:8px;background:#fff;cursor:pointer}button.pri{background:#111;color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.85fr);gap:24px;padding:20px 22px;max-width:1400px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+fieldset{border:2px solid #111;border-radius:10px;margin:0 0 16px;padding:12px 16px}legend{font-weight:700;font-size:20px;padding:0 6px}
+label.opt{display:block;padding:6px 4px;cursor:pointer}label.opt input{transform:scale(1.35);margin-right:10px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row label{flex:1;min-width:150px}.row input,.row select{width:100%;padding:7px;border:2px solid #111;border-radius:6px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}td input,td select{width:100%;padding:5px;border:2px solid #111;border-radius:6px;font-size:17px}
+.amp{position:sticky;top:12px}.light{border-radius:14px;padding:18px;color:#fff;font-size:26px;font-weight:800;text-align:center}
+.rot{background:#b3261e}.gelb{background:#e0a100;color:#111}.gruen{background:#1e7d32}
+.f{padding:9px 12px;border-left:7px solid #888;margin:8px 0;background:#f3f3f3;font-size:17px}.f.rot{border-color:#b3261e;background:#fdecea;color:#111}.f.gelb{border-color:#e0a100;background:#fff8e1;color:#111}.f.info{border-color:#1e7d32;background:#e8f5e9;color:#111}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.kpi div{border:2px solid #111;border-radius:8px;padding:8px;font-size:15px}.kpi b{display:block;font-size:22px}
+.note{font-size:15px;color:var(--mut)}.danger{color:#b3261e;font-weight:700}
+footer{padding:14px 22px;border-top:2px solid #111;font-size:15px;color:var(--mut)}
+#msg{font-weight:700}
+</style></head><body>
+<header>
+  <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="#111" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>
+  <h1 data-t="title"></h1><span class="by">by Rubyn AI · R&amp;R Solutions</span><span class="sp"></span>
+  <button id="lang" title="Sprache / Language">EN</button>
+  <button id="exp" data-t="export"></button><button id="imp" data-t="import"></button>
+  <input id="file" type="file" accept=".json,application/json" hidden>
+  <button id="ex" data-t="example"></button>
+</header>
+<main>
+<section>
+  <fieldset><legend data-t="q_site"></legend><div id="site"></div>
+    <div class="row"><label><span data-t="business"></span><input id="business" maxlength="80"></label></div></fieldset>
+  <fieldset><legend data-t="q_source"></legend><div id="source"></div>
+    <div class="row" id="srcvals">
+      <label><span data-t="cont"></span><input id="cont_w" type="number" min="0" step="100"></label>
+      <label><span data-t="peak"></span><input id="peak_w" type="number" min="0" step="100"></label>
+      <label><span id="caplbl"></span><input id="capacity" type="number" min="0" step="1"></label>
+    </div>
+    <label class="opt"><input type="checkbox" id="three_phase_source"><span data-t="three"></span></label></fieldset>
+  <fieldset><legend data-t="q_feed"></legend><div id="feed"></div></fieldset>
+  <fieldset><legend data-t="q_cons"></legend>
+    <table><thead><tr><th data-t="c_name"></th><th>W</th><th data-t="c_qty"></th><th data-t="c_kind"></th><th></th></tr></thead><tbody id="cons"></tbody></table>
+    <div class="row" style="margin-top:10px"><label><select id="add"></select></label><button id="addb" data-t="add"></button><button id="addc" data-t="custom"></button></div>
+    <p class="note" data-t="cons_note"></p></fieldset>
+  <fieldset><legend data-t="q_fuel"></legend><div id="stock"></div><p><b data-t="q_loc"></b></p><div id="location"></div></fieldset>
+  <fieldset><legend data-t="q_test"></legend><div id="last_test"></div></fieldset>
+</section>
+<aside class="amp">
+  <div id="light" class="light">–</div>
+  <div class="kpi" id="kpi"></div>
+  <div id="findings"></div>
+  <p><button class="pri" id="rep" data-t="report"></button></p>
+  <p id="msg"></p>
+  <p class="note" data-t="disc"></p>
+</aside>
+</main>
+<footer><span data-t="foot"></span> · MIT · <span id="ver"></span></footer>
+<script>
+const TX={de:{title:"Notstrom-Check",export:"Export",import:"Import",example:"Beispiel",q_site:"1. Einsatzort",business:"Name des Betriebs (optional, nur für den Bericht)",
+q_source:"2. Vorhandene Notstromquelle",cont:"Dauerleistung (W)",peak:"Spitzenleistung (W)",cap_wh:"Akkukapazität (Wh)",cap_l:"Tankinhalt (Liter)",three:"Quelle liefert Drehstrom (400 V, 3-phasig)",
+q_feed:"3. Wie wird eingespeist?",q_cons:"4. Was soll im Stromausfall laufen?",c_name:"Gerät",c_qty:"Anz.",c_kind:"Art",add:"+ Hinzufügen",custom:"+ Eigenes Gerät",
+cons_note:"Watt vom Typenschild. Die Werte im Katalog sind typische Richtwerte.",q_fuel:"5. Treibstoff- / Lade-Reserve vor Ort",q_loc:"Wo steht der Generator?",q_test:"6. Letzter echter Lasttest",
+report:"Bericht & Druckpaket erzeugen",disc:"Simulations- und Orientierungswerkzeug. Ersetzt keine Prüfung durch eine Elektrofachkraft.",foot:"Notstrom-Check by Rubyn AI – läuft komplett lokal, keine Cloud, keine Telemetrie",
+k_cont:"Dauerlast",k_peak:"Anlaufspitze",k_all:"Alles gleichzeitig",k_run:"Reichweite",k_core:"Notbetrieb",rot:"ROT",gelb:"GELB",gruen:"GRÜN",saved:"Bericht gespeichert: ",imported:"Konfiguration geladen.",bad:"Datei nicht lesbar.",newdev:"Neues Gerät",
+popup:"Bitte Pop-ups für diese Seite erlauben – der Bericht liegt trotzdem im Ordner: "},
+en:{title:"Backup Power Check",export:"Export",import:"Import",example:"Example",q_site:"1. Site",business:"Business name (optional, report only)",
+q_source:"2. Existing backup source",cont:"Continuous power (W)",peak:"Peak power (W)",cap_wh:"Battery capacity (Wh)",cap_l:"Tank content (litres)",three:"Source supplies 3-phase (400 V)",
+q_feed:"3. How is it connected?",q_cons:"4. What must run during a blackout?",c_name:"Device",c_qty:"Qty",c_kind:"Type",add:"+ Add",custom:"+ Custom device",
+cons_note:"Watts from the rating plate. Catalogue values are typical guide values.",q_fuel:"5. Fuel / charge reserve on site",q_loc:"Where is the generator?",q_test:"6. Last real load test",
+report:"Create report & print pack",disc:"Simulation and orientation tool. Does not replace an inspection by a qualified electrician.",foot:"Backup Power Check by Rubyn AI – runs fully local, no cloud, no telemetry",
+k_cont:"Continuous load",k_peak:"Start-up peak",k_all:"All at once",k_run:"Runtime",k_core:"Emergency mode",rot:"RED",gelb:"YELLOW",gruen:"GREEN",saved:"Report saved: ",imported:"Configuration loaded.",bad:"File not readable.",newdev:"New device",
+popup:"Please allow pop-ups for this page – the report is saved in: "}};
+let lang=localStorage.getItem("nc_lang")||"de",INFO=null,cfg=null,timer=null;
+const $=id=>document.getElementById(id),L=()=>lang==="de"?0:1,esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const EXAMPLE={site:"food",business:"Bäckerei Muster",source:"inverter",cont_w:3000,peak_w:3500,capacity:6,three_phase_source:false,feed:"cable",location:"outdoor",stock:"24",last_test:"never",
+consumers:[{id:"freezer",w:400,qty:2},{id:"router",w:30,qty:1},{id:"pos",w:100,qty:1},{id:"light",w:60,qty:1},{id:"kettle",w:2000,qty:1}]};
+const DEFAULT={site:"home",business:"",source:"none",cont_w:0,peak_w:0,capacity:0,three_phase_source:false,feed:"cable",location:"outdoor",stock:"0",last_test:"never",consumers:[]};
+function radios(id){const q=INFO.questions.find(q=>q.id===id);$(id).innerHTML=Object.entries(q.options).map(([k,v])=>`<label class="opt"><input type="radio" name="${id}" value="${k}" ${cfg[id]===k?"checked":""}>${esc(v[L()])}</label>`).join("");
+ $(id).querySelectorAll("input").forEach(i=>i.onchange=()=>{cfg[id]=i.value;if(id==="source")srcUI();if(id==="feed")$("feed").classList.toggle("danger",i.value==="socket");upd();});}
+function kinds(sel){return Object.entries(INFO.kinds).map(([k,v])=>`<option value="${k}" ${k===sel?"selected":""}>${esc(v[L()])}</option>`).join("");}
+function consUI(){$("cons").innerHTML=cfg.consumers.map((c,i)=>{const b=INFO.catalog[c.id];const nm=c.name??(b?b[lang]:"");
+ return `<tr><td><input data-i="${i}" data-k="name" value="${esc(nm)}" ${b&&c.name==null?"readonly":""}></td><td><input data-i="${i}" data-k="w" type="number" min="1" value="${c.w}"></td>
+ <td><input data-i="${i}" data-k="qty" type="number" min="1" value="${c.qty||1}" style="width:60px"></td><td><select data-i="${i}" data-k="kind">${kinds(c.kind||(b&&b.kind)||"electronic")}</select></td>
+ <td><button data-del="${i}" aria-label="x">✕</button></td></tr>`}).join("");
+ $("cons").querySelectorAll("[data-k]").forEach(e=>e.oninput=()=>{const c=cfg.consumers[e.dataset.i];c[e.dataset.k]=e.type==="number"?+e.value:e.value;upd();});
+ $("cons").querySelectorAll("[data-del]").forEach(e=>e.onclick=()=>{cfg.consumers.splice(+e.dataset.del,1);consUI();upd();});}
+function srcUI(){const s=cfg.source;$("srcvals").style.display=s==="none"?"none":"flex";$("caplbl").textContent=TX[lang][s==="powerstation"?"cap_wh":"cap_l"];
+ ["cont_w","peak_w","capacity"].forEach(k=>$(k).value=cfg[k]||"");$("three_phase_source").checked=!!cfg.three_phase_source;}
+function render(){document.documentElement.lang=lang;$("lang").textContent=lang==="de"?"EN":"DE";document.title=TX[lang].title;
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=TX[lang][e.dataset.t]);
+ ["site","source","feed","stock","location","last_test"].forEach(radios);$("business").value=cfg.business||"";
+ $("add").innerHTML=Object.entries(INFO.catalog).map(([k,v])=>`<option value="${k}">${esc(v[lang])} (~${v.w} W)</option>`).join("");srcUI();consUI();upd();}
+function fh(h){if(h==null)return "–";const H=Math.floor(h),M=Math.round((h-H)*60);return lang==="de"?`${H} Std. ${M} Min.`:`${H} h ${M} min`;}
+function upd(){localStorage.setItem("nc_cfg",JSON.stringify(cfg));clearTimeout(timer);timer=setTimeout(async()=>{
+ const r=await (await fetch("/api/assess",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cfg})})).json();
+ $("light").className="light "+r.ampel;$("light").textContent=TX[lang][r.ampel];
+ $("kpi").innerHTML=`<div>${TX[lang].k_cont}<b>${r.cont_w} W</b></div><div>${TX[lang].k_peak}<b>${r.staggered_peak_w} W</b></div><div>${TX[lang].k_all}<b>${r.simultaneous_peak_w} W</b></div><div>${TX[lang].k_run}<b>${fh(r.total_h)}</b></div><div>${TX[lang].k_core} (${r.core_w} W)<b>${fh(r.core_total_h)}</b></div>`;
+ $("findings").innerHTML=r.findings.map(f=>`<div class="f ${f.sev}">${esc(f[lang])}</div>`).join("");},150);}
+async function init(){INFO=await (await fetch("/api/info")).json();$("ver").textContent="v"+INFO.version;
+ try{cfg=JSON.parse(localStorage.getItem("nc_cfg"))||structuredClone(DEFAULT);}catch{cfg=structuredClone(DEFAULT);}
+ ["cont_w","peak_w","capacity"].forEach(k=>$(k).oninput=()=>{cfg[k]=+$(k).value;upd();});
+ $("three_phase_source").onchange=e=>{cfg.three_phase_source=e.target.checked;upd();};$("business").oninput=e=>{cfg.business=e.target.value;upd();};
+ $("lang").onclick=()=>{lang=lang==="de"?"en":"de";localStorage.setItem("nc_lang",lang);render();};
+ $("addb").onclick=()=>{const k=$("add").value,b=INFO.catalog[k];cfg.consumers.push({id:k,w:b.w,qty:1,kind:b.kind});consUI();upd();};
+ $("addc").onclick=()=>{cfg.consumers.push({id:"custom",name:TX[lang].newdev,w:100,qty:1,kind:"electronic"});consUI();upd();};
+ $("ex").onclick=()=>{cfg=structuredClone(EXAMPLE);render();};
+ $("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"}));a.download="notstrom-check.json";a.click();};
+ $("imp").onclick=()=>$("file").click();
+ $("file").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(typeof j!=="object"||!Array.isArray(j.consumers||[]))throw 0;cfg={...DEFAULT,...j};render();$("msg").textContent=TX[lang].imported;}catch{$("msg").textContent=TX[lang].bad;}e.target.value="";};
+ $("rep").onclick=async()=>{const w=window.open("","_blank");const r=await (await fetch("/api/report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({cfg,lang})})).json();
+  if(w){w.location=URL.createObjectURL(new Blob([r.html],{type:"text/html"}));}$("msg").textContent=(w?TX[lang].saved:TX[lang].popup)+r.file;};
+ render();}
+init();
+</script></body></html>

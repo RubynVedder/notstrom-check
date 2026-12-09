@@ -1,0 +1,2 @@
+{"site":"food","business":"Bäckerei Muster","source":"inverter","cont_w":3000,"peak_w":3500,"capacity":6,"three_phase_source":false,"feed":"cable","location":"outdoor","stock":"24","last_test":"never",
+ "consumers":[{"id":"freezer","w":400,"qty":2},{"id":"router","w":30,"qty":1},{"id":"pos","w":100,"qty":1},{"id":"light","w":60,"qty":1},{"id":"kettle","w":2000,"qty":1}]}
