@@ -46,6 +46,7 @@ footer{padding:14px 22px;border-top:2px solid #111;font-size:15px;color:var(--mu
   <fieldset><legend data-t="q_cons"></legend>
     <table><thead><tr><th data-t="c_name"></th><th>W</th><th data-t="c_qty"></th><th data-t="c_kind"></th><th></th></tr></thead><tbody id="cons"></tbody></table>
     <div class="row" style="margin-top:10px"><label><select id="add"></select></label><button id="addb" data-t="add"></button><button id="addc" data-t="custom"></button></div>
+    <label class="opt"><input type="checkbox" id="softstart"><span data-t="soft"></span></label>
     <p class="note" data-t="cons_note"></p></fieldset>
   <fieldset><legend data-t="q_fuel"></legend><div id="stock"></div><p><b data-t="q_loc"></b></p><div id="location"></div></fieldset>
   <fieldset><legend data-t="q_test"></legend><div id="last_test"></div></fieldset>
@@ -62,14 +63,14 @@ footer{padding:14px 22px;border-top:2px solid #111;font-size:15px;color:var(--mu
 <footer><span data-t="foot"></span> · MIT · <span id="ver"></span></footer>
 <script>
 const TX={de:{title:"Notstrom-Check",export:"Export",import:"Import",example:"Beispiel",q_site:"1. Einsatzort",business:"Name des Betriebs (optional, nur für den Bericht)",
-q_source:"2. Vorhandene Notstromquelle",cont:"Dauerleistung (W)",peak:"Spitzenleistung (W)",cap_wh:"Akkukapazität (Wh)",cap_l:"Tankinhalt (Liter)",three:"Quelle liefert Drehstrom (400 V, 3-phasig)",
+q_source:"2. Vorhandene Notstromquelle",cont:"Dauerleistung (W)",peak:"Spitzenleistung (W)",cap_wh:"Akkukapazität (Wh)",cap_l:"Tankinhalt (Liter)",three:"Quelle liefert Drehstrom (400 V, 3-phasig)",soft:"Kompressoren/Motoren haben Sanftanlauf (Softstarter)",
 q_feed:"3. Wie wird eingespeist?",q_cons:"4. Was soll im Stromausfall laufen?",c_name:"Gerät",c_qty:"Anz.",c_kind:"Art",add:"+ Hinzufügen",custom:"+ Eigenes Gerät",
 cons_note:"Watt vom Typenschild. Die Werte im Katalog sind typische Richtwerte.",q_fuel:"5. Treibstoff- / Lade-Reserve vor Ort",q_loc:"Wo steht der Generator?",q_test:"6. Letzter echter Lasttest",
 report:"Bericht & Druckpaket erzeugen",disc:"Simulations- und Orientierungswerkzeug. Ersetzt keine Prüfung durch eine Elektrofachkraft.",foot:"Notstrom-Check by Rubyn AI – läuft komplett lokal, keine Cloud, keine Telemetrie",
 k_cont:"Dauerlast",k_peak:"Anlaufspitze",k_all:"Alles gleichzeitig",k_run:"Reichweite",k_core:"Notbetrieb",rot:"ROT",gelb:"GELB",gruen:"GRÜN",saved:"Bericht gespeichert: ",imported:"Konfiguration geladen.",bad:"Datei nicht lesbar.",newdev:"Neues Gerät",
 popup:"Bitte Pop-ups für diese Seite erlauben – der Bericht liegt trotzdem im Ordner: "},
 en:{title:"Backup Power Check",export:"Export",import:"Import",example:"Example",q_site:"1. Site",business:"Business name (optional, report only)",
-q_source:"2. Existing backup source",cont:"Continuous power (W)",peak:"Peak power (W)",cap_wh:"Battery capacity (Wh)",cap_l:"Tank content (litres)",three:"Source supplies 3-phase (400 V)",
+q_source:"2. Existing backup source",cont:"Continuous power (W)",peak:"Peak power (W)",cap_wh:"Battery capacity (Wh)",cap_l:"Tank content (litres)",three:"Source supplies 3-phase (400 V)",soft:"Compressors/motors have a soft starter",
 q_feed:"3. How is it connected?",q_cons:"4. What must run during a blackout?",c_name:"Device",c_qty:"Qty",c_kind:"Type",add:"+ Add",custom:"+ Custom device",
 cons_note:"Watts from the rating plate. Catalogue values are typical guide values.",q_fuel:"5. Fuel / charge reserve on site",q_loc:"Where is the generator?",q_test:"6. Last real load test",
 report:"Create report & print pack",disc:"Simulation and orientation tool. Does not replace an inspection by a qualified electrician.",foot:"Backup Power Check by Rubyn AI – runs fully local, no cloud, no telemetry",
@@ -79,7 +80,7 @@ let lang=localStorage.getItem("nc_lang")||"de",INFO=null,cfg=null,timer=null;
 const $=id=>document.getElementById(id),L=()=>lang==="de"?0:1,esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const EXAMPLE={site:"food",business:"Bäckerei Muster",source:"inverter",cont_w:3000,peak_w:3500,capacity:6,three_phase_source:false,feed:"cable",location:"outdoor",stock:"24",last_test:"never",
 consumers:[{id:"freezer",w:400,qty:2},{id:"router",w:30,qty:1},{id:"pos",w:100,qty:1},{id:"light",w:60,qty:1},{id:"kettle",w:2000,qty:1}]};
-const DEFAULT={site:"home",business:"",source:"none",cont_w:0,peak_w:0,capacity:0,three_phase_source:false,feed:"cable",location:"outdoor",stock:"0",last_test:"never",consumers:[]};
+const DEFAULT={site:"home",business:"",source:"none",cont_w:0,peak_w:0,capacity:0,three_phase_source:false,feed:"cable",location:"outdoor",stock:"0",last_test:"never",softstart:false,consumers:[]};
 function radios(id){const q=INFO.questions.find(q=>q.id===id);$(id).innerHTML=Object.entries(q.options).map(([k,v])=>`<label class="opt"><input type="radio" name="${id}" value="${k}" ${cfg[id]===k?"checked":""}>${esc(v[L()])}</label>`).join("");
  $(id).querySelectorAll("input").forEach(i=>i.onchange=()=>{cfg[id]=i.value;if(id==="source")srcUI();if(id==="feed")$("feed").classList.toggle("danger",i.value==="socket");upd();});}
 function kinds(sel){return Object.entries(INFO.kinds).map(([k,v])=>`<option value="${k}" ${k===sel?"selected":""}>${esc(v[L()])}</option>`).join("");}
@@ -90,7 +91,7 @@ function consUI(){$("cons").innerHTML=cfg.consumers.map((c,i)=>{const b=INFO.cat
  $("cons").querySelectorAll("[data-k]").forEach(e=>e.oninput=()=>{const c=cfg.consumers[e.dataset.i];c[e.dataset.k]=e.type==="number"?+e.value:e.value;upd();});
  $("cons").querySelectorAll("[data-del]").forEach(e=>e.onclick=()=>{cfg.consumers.splice(+e.dataset.del,1);consUI();upd();});}
 function srcUI(){const s=cfg.source;$("srcvals").style.display=s==="none"?"none":"flex";$("caplbl").textContent=TX[lang][s==="powerstation"?"cap_wh":"cap_l"];
- ["cont_w","peak_w","capacity"].forEach(k=>$(k).value=cfg[k]||"");$("three_phase_source").checked=!!cfg.three_phase_source;}
+ ["cont_w","peak_w","capacity"].forEach(k=>$(k).value=cfg[k]||"");$("three_phase_source").checked=!!cfg.three_phase_source;$("softstart").checked=!!cfg.softstart;}
 function render(){document.documentElement.lang=lang;$("lang").textContent=lang==="de"?"EN":"DE";document.title=TX[lang].title;
  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=TX[lang][e.dataset.t]);
  ["site","source","feed","stock","location","last_test"].forEach(radios);$("business").value=cfg.business||"";
@@ -104,7 +105,7 @@ function upd(){localStorage.setItem("nc_cfg",JSON.stringify(cfg));clearTimeout(t
 async function init(){INFO=await (await fetch("/api/info")).json();$("ver").textContent="v"+INFO.version;
  try{cfg=JSON.parse(localStorage.getItem("nc_cfg"))||structuredClone(DEFAULT);}catch{cfg=structuredClone(DEFAULT);}
  ["cont_w","peak_w","capacity"].forEach(k=>$(k).oninput=()=>{cfg[k]=+$(k).value;upd();});
- $("three_phase_source").onchange=e=>{cfg.three_phase_source=e.target.checked;upd();};$("business").oninput=e=>{cfg.business=e.target.value;upd();};
+ $("three_phase_source").onchange=e=>{cfg.three_phase_source=e.target.checked;upd();};$("softstart").onchange=e=>{cfg.softstart=e.target.checked;upd();};$("business").oninput=e=>{cfg.business=e.target.value;upd();};
  $("lang").onclick=()=>{lang=lang==="de"?"en":"de";localStorage.setItem("nc_lang",lang);render();};
  $("addb").onclick=()=>{const k=$("add").value,b=INFO.catalog[k];cfg.consumers.push({id:k,w:b.w,qty:1,kind:b.kind});consUI();upd();};
  $("addc").onclick=()=>{cfg.consumers.push({id:"custom",name:TX[lang].newdev,w:100,qty:1,kind:"electronic"});consUI();upd();};

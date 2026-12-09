@@ -44,7 +44,7 @@ The UI only listens on `127.0.0.1`.
 
 ## Self-test
 
-`python3 selftest.py` – 25 checks.
+`python3 selftest.py` – 26 checks.
 
 ---
 Ideas, concepts and implementations in collaboration with Richel Vedder.

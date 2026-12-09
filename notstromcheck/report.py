@@ -80,7 +80,8 @@ def build_report(res: dict, lang: str = "de", business: str = "") -> str:
         a(f"<div class='f {f['sev']}'>{_e(f[lang])}</div>")
     a(f"<p><b>{L('Ihre Angaben', 'Your input')}:</b> {_e(_o(SITES, c['site'], lang))} · {_e(_o(SOURCES, c['source'], lang))} · "
       f"{_e(_o(FEEDS, c['feed'], lang))} · {_e(_o(LOCATIONS, c['location'], lang))} · {L('Vorrat', 'Reserve')}: {_e(STOCK[c['stock']][1 if lang == 'de' else 2])} · "
-      f"{L('Lasttest', 'Load test')}: {_e(_o(TESTS, c['last_test'], lang))}</p>")
+      f"{L('Lasttest', 'Load test')}: {_e(_o(TESTS, c['last_test'], lang))}"
+      f"{L(' · Sanftanlauf an Kompressoren', ' · soft starter on compressors') if c['softstart'] else ''}</p>")
     a(f"<table><tr><th>{L('Verbraucher', 'Device')}</th><th>{L('Art', 'Type')}</th><th>W</th><th>{L('Anzahl', 'Qty')}</th><th>{L('Anlauf ca.', 'Start approx.')}</th></tr>")
     for i in c["consumers"]:
         a(f"<tr><td>{_e(i[lang])}</td><td>{_e(KIND_LABEL[i['kind']][0 if lang == 'de' else 1])}</td><td>{i['w']:.0f}</td><td>{i['qty']}</td><td>{i['w'] * i['factor']:.0f} W</td></tr>")

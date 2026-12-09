@@ -84,6 +84,12 @@ class Ampel(unittest.TestCase):
         r = assess(cfg(consumers=[{"id": "freezer", "w": 150}, {"id": "kettle"}]))
         self.assertGreater(r["core_total_h"], r["total_h"])
 
+    def test_softstart_reduces_inrush(self):
+        c = cfg(cont_w=3000, peak_w=3500, consumers=[{"id": "freezer", "w": 400, "qty": 2}, {"id": "router"}, {"id": "pos"}, {"id": "light"}])
+        self.assertEqual(assess(c)["ampel"], "gelb")
+        c["softstart"] = True
+        self.assertEqual(assess(c)["ampel"], "gruen")
+
     def test_no_grey(self):
         for c in [{}, {"source": "xyz", "consumers": "kaputt"}, cfg(consumers=[])]:
             try:

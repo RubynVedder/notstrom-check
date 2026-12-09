@@ -69,7 +69,7 @@ Beide Dateien wurden mit dem KRITIS-CRS-Rechenkern geprüft. Neu erzeugen: `pyth
 
 ## Selbsttest
 
-`python3 selftest.py` – 25 Prüfungen (Ampel-Regeln, Rechnung, Bericht DE/EN, Escaping, keine externen Adressen, lokaler Server).
+`python3 selftest.py` – 26 Prüfungen (Ampel-Regeln, Rechnung, Bericht DE/EN, Escaping, keine externen Adressen, lokaler Server).
 
 ---
 Ideen, Konzeptionen und Umsetzungen in Zusammenarbeit mit Richel Vedder.

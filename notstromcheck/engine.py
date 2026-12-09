@@ -113,6 +113,7 @@ def normalize(cfg: dict) -> dict:
     c["peak_w"] = max(_num(c.get("peak_w")), c["cont_w"])
     c["capacity"] = _num(c.get("capacity"))
     c["three_phase_source"] = bool(c.get("three_phase_source"))
+    c["softstart"] = bool(c.get("softstart"))
     items = []
     raw = c.get("consumers")
     for it in raw if isinstance(raw, list) else []:
@@ -129,11 +130,17 @@ def normalize(cfg: dict) -> dict:
             "de": str(it.get("name") or base.get("de") or "Verbraucher")[:80],
             "en": str(it.get("name") or base.get("en") or "Device")[:80],
             "w": w, "qty": qty, "kind": kind,
-            "factor": _num(it.get("factor"), base.get("factor", KIND_FACTOR[kind])) or 1,
+            "factor": _factor(it, base, kind, c["softstart"]),
             "prio": int(_num(it.get("prio"), base.get("prio", 3))),
         })
     c["consumers"] = items
     return c
+
+
+def _factor(it, base, kind, softstart):
+    f = _num(it.get("factor"), base.get("factor", KIND_FACTOR[kind])) or 1
+    # Sanftanlauf (Softstarter) begrenzt den Anlaufstrom von Motoren/Kompressoren auf ca. das 2-Fache
+    return min(f, 2.0) if softstart and kind in ("motor", "heating", "three_phase") else max(1.0, f)
 
 
 def _f(findings, sev, de, en):
@@ -312,7 +319,7 @@ def measures(c: dict, findings: list[dict]) -> list[dict]:
     flags = {
         "socket": c["feed"] == "socket",
         "indoor": "Kohlenmonoxid" in txt,
-        "overload": "Anlaufstrom" in txt or "80 %" in txt or "Staffel" in txt,
+        "overload": ("Anlaufstrom" in txt or "80 %" in txt or "Staffel" in txt) and not c["softstart"],
         "3phase": "Drehstrom-Verbraucher" in txt,
         "noavr": "ohne AVR" in txt,
         "heating": "Erdungsbrücke" in txt,
