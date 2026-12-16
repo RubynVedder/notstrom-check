@@ -156,10 +156,12 @@ def assess(cfg: dict) -> dict:
 
     cont = sum(i["w"] * i["qty"] for i in items)
     motors = [i for i in items if i["factor"] > 1]
-    surge = max((i["w"] * (i["factor"] - 1) for i in motors), default=0)  # größter Einzelanlauf
+    # größter Einzelanlauf: Zusatzleistung w·(f−1) über dem Dauerbetrieb. Dasselbe Maß wählt das
+    # Gerät, das in der Meldung genannt wird (früher w·f – konnte ein anderes Gerät nennen).
+    biggest = max(motors, key=lambda i: i["w"] * (i["factor"] - 1), default=None)
+    surge = biggest["w"] * (biggest["factor"] - 1) if biggest else 0
     staggered_peak = cont + surge  # alles läuft, größter Motor startet zuletzt
     simultaneous_peak = sum(i["w"] * i["qty"] * i["factor"] for i in items)  # Netzrückkehr: alle gleichzeitig
-    biggest = max(motors, key=lambda i: i["w"] * i["factor"], default=None)
 
     # ---------- ROT
     if c["feed"] == "socket":
@@ -195,8 +197,8 @@ def assess(cfg: dict) -> dict:
                f"All devices at once need about {simultaneous_peak:.0f} W at start-up – more than the peak ({c['peak_w']:.0f} W). Switch on one after another (staggered start, 1 minute apart).")
         elif staggered_peak > RESERVE * c["peak_w"]:
             _f(findings, "gelb",
-               "Weniger als 20 % Reserve beim Anlauf des größten Motors. Bei Kälte oder alter Kurbelwelle kann es knapp werden.",
-               "Less than 20 % reserve when the biggest motor starts. In cold weather or with a worn engine it may fail.")
+               "Weniger als 20 % Reserve beim Anlauf des größten Motors. Bei Kälte, in der Höhe oder bei einem schlecht gewarteten Aggregat kann es knapp werden.",
+               "Less than 20 % reserve when the biggest motor starts. In cold weather, at altitude or with a poorly maintained unit it may fail.")
     if not c["three_phase_source"] and any(i["kind"] == "three_phase" for i in items):
         _f(findings, "rot",
            "Drehstrom-Verbraucher (400 V) an einer einphasigen Quelle (230 V): läuft nicht und kann den Motor beschädigen.",

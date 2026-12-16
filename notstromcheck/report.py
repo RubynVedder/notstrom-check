@@ -9,8 +9,8 @@ from .engine import FEEDS, KIND_LABEL, LOCATIONS, SITES, SOURCES, STOCK, TESTS, 
 
 T = {
     "title": ("Notstrom-Check – Bericht", "Backup Power Check – Report"),
-    "disclaimer": ("Simulations- und Orientierungswerkzeug. Ersetzt keine Prüfung durch eine Elektrofachkraft.",
-                   "Simulation and orientation tool. Does not replace an inspection by a qualified electrician."),
+    "disclaimer": ("Simulations- und Orientierungswerkzeug. Anlaufströme sind Pauschalwerte je Gerätetyp (Motor/Kompressor ×5, Heizung ×3, Medizin ×2); Inverter-Geräte und Sanftanlauf liegen oft deutlich darunter – Typenschild oder Messung gehen vor. Ersetzt keine Prüfung durch eine Elektrofachkraft.",
+                   "Simulation and orientation tool. Inrush currents are flat values per device type (motor/compressor ×5, heating ×3, medical ×2); inverter devices and soft starters are often much lower – rating plate or measurement take precedence. Does not replace an inspection by a qualified electrician."),
     "ampel": {"rot": ("ROT – fällt im Ernstfall aus oder Lebensgefahr", "RED – fails in an emergency or danger to life"),
               "gelb": ("GELB – läuft nur mit Lastabwurf und Regeln", "YELLOW – works only with load shedding and rules"),
               "gruen": ("GRÜN – einsatzbereit", "GREEN – ready")},

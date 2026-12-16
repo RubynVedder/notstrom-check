@@ -181,3 +181,12 @@ class Server(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_biggest_inrush_names_right_device():
+    # Kühltruhe 250 W ×5 → Zusatz 1000 W; Pflegebett 600 W ×2.5 (eigene Angabe) → Zusatz 900 W, aber w·f 1500.
+    # Früher nannte die Meldung das Pflegebett (w·f größer), gerechnet wurde mit der Truhe.
+    r = assess({"source": "inverter", "cont_w": 1100, "peak_w": 1800, "location": "outdoor",
+                "consumers": [{"id": "freezer"}, {"id": "carebed", "w": 600, "factor": 2.5}]})
+    msg = next(f["de"] for f in r["findings"] if "Anlaufstrom" in f["de"])
+    assert "Kühltruhe" in msg and "Pflegebett" not in msg
