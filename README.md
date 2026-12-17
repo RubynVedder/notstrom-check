@@ -78,4 +78,4 @@ Beide Dateien wurden mit dem KRITIS-CRS-Rechenkern geprüft. Neu erzeugen: `pyth
 ---
 Ideen, Konzeptionen und Umsetzungen in Zusammenarbeit mit Richel Vedder.
 
-MIT-Lizenz · © 2026 Rubyn AI / R&R Solutions
+MIT-Lizenz · © 2026 Rubyn AI

@@ -53,4 +53,4 @@ The UI only listens on `127.0.0.1`.
 ---
 Ideas, concepts and implementations in collaboration with Richel Vedder.
 
-MIT licence · © 2026 Rubyn AI / R&R Solutions
+MIT licence · © 2026 Rubyn AI
